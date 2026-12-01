@@ -4450,7 +4450,7 @@
       "patch": {
         "operationId": "PasskeyV2WriteController_update",
         "summary": "Update Passkey authenticator info",
-        "description": "Update the authenticator info (PRF support, AAGUID, backup flags) of a registered passkey. Only the fields sent are changed, except that prfSupported: false never replaces a stored true. These fields are self-reported and used for metrics only.",
+        "description": "Update the authenticator info (PRF support, AAGUID, backup flags) of a registered passkey. Send a proof: a WebAuthn assertion of this passkey whose challenge is `jaw.id/passkey-update/v1:<unix ms>:<32 lowercase hex>`, at most 5 minutes old. With a proof, the backup flags are taken from what the passkey signed. An update without a proof is refused with 401 when the server requires proofs, and accepted otherwise. Only the fields sent are changed, aaguid and backupEligible are only set while unknown, and prfSupported: false never replaces a stored true; an update that changes nothing writes nothing. These fields are used for metrics only.",
         "parameters": [
           {
             "name": "credentialId",
