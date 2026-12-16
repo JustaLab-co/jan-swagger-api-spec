@@ -4082,7 +4082,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiKeyApiResponseSuccessSwagger"
+                  "$ref": "#/components/schemas/ApiKeyKeyApiResponseSuccessSwagger"
                 }
               }
             }
@@ -4115,7 +4115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiKeyApiResponseSuccessSwagger"
+                  "$ref": "#/components/schemas/ApiKeyV2ApiResponseSuccessSwagger"
                 }
               }
             }
@@ -5596,7 +5596,7 @@
           "result"
         ]
       },
-      "ApiKeyApiResponse": {
+      "ApiKeyKeyApiResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -5610,24 +5610,33 @@
           },
           "createdAt": {
             "type": "string"
-          },
-          "workspaceId": {
-            "type": "string"
-          },
-          "creatorId": {
-            "type": "string"
           }
         },
         "required": [
           "id",
           "name",
           "key",
-          "createdAt",
-          "workspaceId",
-          "creatorId"
+          "createdAt"
         ]
       },
-      "ApiKeyApiResponseSuccessSwagger": {
+      "ApiKeyKeyApiResponseResultSwagger": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ApiKeyKeyApiResponse"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null if no error occurred, otherwise the error message."
+          }
+        },
+        "required": [
+          "data",
+          "error"
+        ]
+      },
+      "ApiKeyKeyApiResponseSuccessSwagger": {
         "type": "object",
         "properties": {
           "statusCode": {
@@ -5636,7 +5645,73 @@
             "description": "The status code of the response."
           },
           "result": {
-            "$ref": "#/components/schemas/ApiKeyApiResponseResultSwagger"
+            "$ref": "#/components/schemas/ApiKeyKeyApiResponseResultSwagger"
+          }
+        },
+        "required": [
+          "statusCode",
+          "result"
+        ]
+      },
+      "ApiKeyV2ApiResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier for the API key",
+            "example": "ak_123e4567-e89b-12d3-a456-426614174000"
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name for the API key",
+            "example": "Production API Key"
+          },
+          "key": {
+            "type": "string",
+            "description": "The API key value (partially masked for security)",
+            "example": "jn_live_****...****1234"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "Timestamp when the API key was created",
+            "example": "2024-01-15T10:30:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "key",
+          "createdAt"
+        ]
+      },
+      "ApiKeyV2ApiResponseResultSwagger": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ApiKeyV2ApiResponse"
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "description": "Null if no error occurred, otherwise the error message."
+          }
+        },
+        "required": [
+          "data",
+          "error"
+        ]
+      },
+      "ApiKeyV2ApiResponseSuccessSwagger": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "number",
+            "example": 200,
+            "description": "The status code of the response."
+          },
+          "result": {
+            "$ref": "#/components/schemas/ApiKeyV2ApiResponseResultSwagger"
           }
         },
         "required": [
