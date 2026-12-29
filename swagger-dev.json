@@ -3144,8 +3144,11 @@
           "404": {
             "description": "EnsNotFound. The name uses a JustaName resolver on chain but its domain is not onboarded in JustaName for that chain. A name that is not registered at all answers 200 with empty records instead. In a batch, such a name comes back as null in its slot."
           },
+          "502": {
+            "description": "For one name, the records could not be read: the node failed, or the address failed and nothing else was read. That body has no `transaction`. The same status is used when the payment was broadcast on chain and the settlement did not confirm. The PAYMENT-RESPONSE header carries the transaction hash with success=false, and the body repeats it in `transaction`. The authorization may already be spent, so retrying with the same proof returns this same answer rather than a new challenge. A settle whose outcome never came back has no hash to report: the answer is the same 502 without `transaction`, and the authorization still must not be paid for twice."
+          },
           "default": {
-            "description": "Records resolved successfully.",
+            "description": "Records resolved successfully. An entry has addressError when the address of the name could not be read and other records could. Without that field, no failure was detected, which does not prove that the name has no address. A lookup scoped to another chain never has it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -3314,6 +3317,9 @@
           "402": {
             "description": "Payment Required. The route accepts x402 v2 and MPP-charge draft-01. See PAYMENT-REQUIRED and WWW-Authenticate headers for the full challenge; pay 0.005 USDC on Base or send X-Rpc-Url to bypass."
           },
+          "502": {
+            "description": "The payment was broadcast on chain and the settlement did not confirm. The PAYMENT-RESPONSE header carries the transaction hash with success=false, and the body repeats it in `transaction`. The authorization may already be spent, so retrying with the same proof returns this same answer rather than a new challenge. A settle whose outcome never came back has no hash to report: the answer is the same 502 without `transaction`, and the authorization still must not be paid for twice."
+          },
           "default": {
             "description": "Reverse resolved successfully.",
             "content": {
@@ -3377,7 +3383,7 @@
       "get": {
         "operationId": "EnrichV2ReadController_enrich",
         "summary": "Resolve an address into its ENS name and full published profile",
-        "description": "Reverse-resolves the address and forward-resolves the name it finds, returning the ENS profile behind it in one call: text records (socials, url, email, avatar), multichain addresses and content hash. Repeat the address query parameter (?address=0x..&address=0x..) to batch up to 50 addresses. This is /v2/reverse with records always on, priced as its own resource. Returns only what the name owner published on ENS: no wallet clustering, no related-address inference, no third-party sources. An address with no reverse record answers name: null and records: null rather than a guess (ENSIP-19 is opt-in). When a gateway fails only for the address, the answer is 200 with the other records and the address is missing. When a gateway fails for any other record, the answer is 502 or a 200 without that record. When a gateway fails during the reverse lookup, name and records can both be null, so that answer does not prove that the address has no reverse record. When the node fails during the reverse lookup, one address answers 500, and a batch answers 200 with name: null and an error on each entry that failed. When the node fails while the records are read, the answer is 502 for the whole request, batch included. Some node errors count as a missing record instead, so a 200 can lack any record, or all of them, without saying that a read failed. Payment settles before the lookup runs, so send an Idempotency-Key if you want the retry to reuse it. The caller MAY supply an HTTPS rpcUrl, preferably via the X-Rpc-Url header, which makes the request free (the caller pays the upstream RPC compute).",
+        "description": "Reverse-resolves the address and forward-resolves the name it finds, returning the ENS profile behind it in one call: text records (socials, url, email, avatar), multichain addresses and content hash. Repeat the address query parameter (?address=0x..&address=0x..) to batch up to 50 addresses. This is /v2/reverse with records always on, priced as its own resource. Returns only what the name owner published on ENS: no wallet clustering, no related-address inference, no third-party sources. An address with no reverse record answers name: null and records: null rather than a guess (ENSIP-19 is opt-in). When only the address could not be read, the answer is 200 with the other records and addressError. A revert of the resolver or a 400 or 404 of its gateway counts as no address, without that field. When a gateway fails for any other record, the answer is 502 or a 200 without that record. When a gateway fails during the reverse lookup, name and records can both be null, so that answer does not prove that the address has no reverse record. When the node fails during the reverse lookup, one address answers 500, and a batch answers 200 with name: null and an error on each entry that failed. When the node fails while the records are read, the answer is 502 for the whole request, batch included. Some node errors count as a missing record instead, so a 200 can lack any record other than the address without saying that a read failed. Payment settles before the lookup runs, so send an Idempotency-Key if you want the retry to reuse it. The caller MAY supply an HTTPS rpcUrl, preferably via the X-Rpc-Url header, which makes the request free (the caller pays the upstream RPC compute).",
         "parameters": [
           {
             "name": "address",
@@ -3467,12 +3473,87 @@
           "402": {
             "description": "Payment Required. The route accepts x402 v2 and MPP-charge draft-01. See PAYMENT-REQUIRED and WWW-Authenticate headers for the full challenge; pay 0.02 USDC on Base or send X-Rpc-Url to bypass."
           },
+          "502": {
+            "description": "The payment was broadcast on chain and the settlement did not confirm. The PAYMENT-RESPONSE header carries the transaction hash with success=false, and the body repeats it in `transaction`. The authorization may already be spent, so retrying with the same proof returns this same answer rather than a new challenge. A settle whose outcome never came back has no hash to report: the answer is the same 502 without `transaction`, and the authorization still must not be paid for twice."
+          },
           "default": {
-            "description": "Address enriched successfully.",
+            "description": "Address enriched successfully. The records of an entry have addressError when the address of the name could not be read. Without that field, no failure was detected, which does not prove that the name has no address.",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReverseApiResponseSuccessSwagger"
+                  "type": "object",
+                  "required": [
+                    "statusCode",
+                    "result"
+                  ],
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 200
+                    },
+                    "result": {
+                      "type": "object",
+                      "required": [
+                        "data",
+                        "error"
+                      ],
+                      "properties": {
+                        "data": {
+                          "description": "Object when a single address was requested; array (same length as input, in order) when multiple were requested.",
+                          "oneOf": [
+                            {
+                              "allOf": [
+                                {
+                                  "$ref": "#/components/schemas/ReverseApiEntry"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "records": {
+                                      "nullable": true,
+                                      "allOf": [
+                                        {
+                                          "$ref": "#/components/schemas/ResolveRecordsApiResponse"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            {
+                              "type": "array",
+                              "items": {
+                                "allOf": [
+                                  {
+                                    "$ref": "#/components/schemas/ReverseApiBatchEntry"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "records": {
+                                        "nullable": true,
+                                        "allOf": [
+                                          {
+                                            "$ref": "#/components/schemas/ResolveRecordsApiResponse"
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        },
+                        "error": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": null
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -3487,7 +3568,7 @@
             {
               "amount": "20000",
               "currency": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-              "description": "Reverse-resolves the address and forward-resolves the name it finds, returning the ENS profile behind it in one call: text records (socials, url, email, avatar), multichain addresses and content hash. Repeat the address query parameter (?address=0x..&address=0x..) to batch up to 50 addresses. This is /v2/reverse with records always on, priced as its own resource. Returns only what the name owner published on ENS: no wallet clustering, no related-address inference, no third-party sources. An address with no reverse record answers name: null and records: null rather than a guess (ENSIP-19 is opt-in). When a gateway fails only for the address, the answer is 200 with the other records and the address is missing. When a gateway fails for any other record, the answer is 502 or a 200 without that record. When a gateway fails during the reverse lookup, name and records can both be null, so that answer does not prove that the address has no reverse record. When the node fails during the reverse lookup, one address answers 500, and a batch answers 200 with name: null and an error on each entry that failed. When the node fails while the records are read, the answer is 502 for the whole request, batch included. Some node errors count as a missing record instead, so a 200 can lack any record, or all of them, without saying that a read failed. Payment settles before the lookup runs, so send an Idempotency-Key if you want the retry to reuse it. The caller MAY supply an HTTPS rpcUrl, preferably via the X-Rpc-Url header, which makes the request free (the caller pays the upstream RPC compute).",
+              "description": "Reverse-resolves the address and forward-resolves the name it finds, returning the ENS profile behind it in one call: text records (socials, url, email, avatar), multichain addresses and content hash. Repeat the address query parameter (?address=0x..&address=0x..) to batch up to 50 addresses. This is /v2/reverse with records always on, priced as its own resource. Returns only what the name owner published on ENS: no wallet clustering, no related-address inference, no third-party sources. An address with no reverse record answers name: null and records: null rather than a guess (ENSIP-19 is opt-in). When only the address could not be read, the answer is 200 with the other records and addressError. A revert of the resolver or a 400 or 404 of its gateway counts as no address, without that field. When a gateway fails for any other record, the answer is 502 or a 200 without that record. When a gateway fails during the reverse lookup, name and records can both be null, so that answer does not prove that the address has no reverse record. When the node fails during the reverse lookup, one address answers 500, and a batch answers 200 with name: null and an error on each entry that failed. When the node fails while the records are read, the answer is 502 for the whole request, batch included. Some node errors count as a missing record instead, so a 200 can lack any record other than the address without saying that a read failed. Payment settles before the lookup runs, so send an Idempotency-Key if you want the retry to reuse it. The caller MAY supply an HTTPS rpcUrl, preferably via the X-Rpc-Url header, which makes the request free (the caller pays the upstream RPC compute).",
               "intent": "charge",
               "method": "evm",
               "expires": 60
@@ -5431,6 +5512,48 @@
           "result"
         ]
       },
+      "ResolveRecordsApiResponse": {
+        "type": "object",
+        "properties": {
+          "ens": {
+            "type": "string",
+            "example": "user.justan.id"
+          },
+          "isClaimed": {
+            "type": "boolean",
+            "example": true
+          },
+          "claimedAt": {
+            "type": "string",
+            "example": "2024-05-22T11:55:29.000Z"
+          },
+          "isJAN": {
+            "type": "boolean",
+            "example": true
+          },
+          "records": {
+            "$ref": "#/components/schemas/SubnameMetadataApiResponse"
+          },
+          "viaUniversalResolver": {
+            "type": "boolean",
+            "example": true,
+            "description": "True when the resolution was performed through the ENS Universal Resolver (ENSv2-ready path). The live canary spec at apps/ens/test/.../universal-resolver.canary.spec.ts guards this guarantee against regressions."
+          },
+          "addressError": {
+            "type": "string",
+            "example": "The address could not be read",
+            "description": "Present only when the address of the name could not be read. When it is missing, no failure was detected, which does not prove that the name has no address: a revert of the resolver or a 400 or 404 of its gateway counts as no address. A lookup scoped to another chain does not return the main address, so it never has this field."
+          }
+        },
+        "required": [
+          "ens",
+          "isClaimed",
+          "claimedAt",
+          "isJAN",
+          "records",
+          "viaUniversalResolver"
+        ]
+      },
       "ResolveApiResponseSuccessSwagger": {
         "type": "object",
         "properties": {
@@ -5451,6 +5574,96 @@
         "required": [
           "statusCode",
           "result"
+        ]
+      },
+      "ReverseApiEntry": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "0xb965a5f3a0fc18d84e68883ccad508445a7917a8",
+            "description": "The lowercased address that was queried."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "vitalik.eth",
+            "description": "Reverse-resolved ENS name, or null if no verified reverse exists for (address, coinType). ENSIP-19 round-trip verified by viem."
+          },
+          "coinType": {
+            "type": "number",
+            "example": 60,
+            "description": "The coinType used in the lookup. When the input address carried an interop chain suffix (e.g. 0x...@eip155:1) the value reflects that suffix; otherwise it is the request-level coinType passed in the query."
+          },
+          "viaUniversalResolver": {
+            "type": "boolean",
+            "example": true,
+            "description": "True when the resolution came from the ENS Universal Resolver (steps 1–2 of the fallback chain: caller-supplied coinType, or the ENSIP-19 default coinType). False when the on-chain lookup returned no verified reverse and the name was served from the JAW.id offchain primary-name store."
+          },
+          "records": {
+            "nullable": true,
+            "description": "ENS records of the resolved name (same shape as /v2/resolve). Present only when the request was made with records=true; null when the reverse resolved to name: null or the records lookup failed.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubnameRecordsApiResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "coinType",
+          "viaUniversalResolver"
+        ]
+      },
+      "ReverseApiBatchEntry": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string",
+            "example": "0xb965a5f3a0fc18d84e68883ccad508445a7917a8",
+            "description": "The lowercased address that was queried (chain suffix stripped)."
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "vitalik.eth",
+            "description": "Reverse-resolved ENS name, or null if no verified reverse exists for (address, coinType) or the slot failed."
+          },
+          "coinType": {
+            "type": "number",
+            "nullable": true,
+            "example": 60,
+            "description": "The coinType used in the lookup. Null when the slot failed before reaching the RPC call (preflight failure: malformed interop suffix, unsupported chain label, or missing coinType for a plain address)."
+          },
+          "viaUniversalResolver": {
+            "type": "boolean",
+            "example": true,
+            "description": "True when the slot resolved via the ENS Universal Resolver (steps 1–2 of the fallback chain: caller-supplied coinType, or the ENSIP-19 default coinType). False when the slot was served from the JAW.id offchain primary-name store after both on-chain attempts returned null."
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "example": null,
+            "description": "Per-item error message if this slot failed to resolve. Only present in batch responses."
+          },
+          "records": {
+            "nullable": true,
+            "description": "ENS records of the resolved name (same shape as /v2/resolve). Present only when the request was made with records=true; null when the slot resolved to name: null, the slot failed, or the records lookup failed.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubnameRecordsApiResponse"
+              }
+            ]
+          }
+        },
+        "required": [
+          "address",
+          "name",
+          "coinType",
+          "viaUniversalResolver",
+          "error"
         ]
       },
       "ReverseApiResponseSuccessSwagger": {
