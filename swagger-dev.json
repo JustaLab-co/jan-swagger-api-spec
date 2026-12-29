@@ -44,6 +44,8 @@
     "/ens/v1/mapp/permission/add": {
       "post": {
         "operationId": "MAppWriteController_addPermission",
+        "summary": "Add an mApp permission",
+        "description": "The signed message is valid only if its issue date is later than the last change of this permission, in whole seconds, and not in the future. With no stored change, it cannot be earlier than the last edit of the subname.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -58,6 +60,15 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "400": {
+            "description": "The mApp name is longer than 255 bytes."
+          },
+          "401": {
+            "description": "The signer does not own the subname."
+          },
+          "403": {
+            "description": "The signature or a date of the message is not valid. Request a new challenge and sign again."
           }
         },
         "tags": [
@@ -98,6 +109,8 @@
     "/ens/v1/mapp/permission/revoke": {
       "post": {
         "operationId": "MAppWriteController_revokePermission",
+        "summary": "Revoke an mApp permission",
+        "description": "The signed message is valid only if its issue date is later than the last change of this permission, in whole seconds, and not in the future. With no stored change, it cannot be earlier than the creation of the subname.",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -112,6 +125,12 @@
         "responses": {
           "201": {
             "description": ""
+          },
+          "401": {
+            "description": "The signer does not own the subname."
+          },
+          "403": {
+            "description": "The signature or a date of the message is not valid. Request a new challenge and sign again."
           }
         },
         "tags": [
@@ -184,6 +203,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "The mApp name is longer than 255 bytes."
           }
         },
         "tags": [
