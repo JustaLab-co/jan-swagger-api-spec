@@ -1084,6 +1084,7 @@
             "in": "query",
             "description": "The subname to search for",
             "schema": {
+              "maxLength": 255,
               "example": "x.y.eth",
               "type": "string"
             }
@@ -1104,6 +1105,7 @@
             "in": "query",
             "required": true,
             "schema": {
+              "maxLength": 255,
               "example": "x.y.eth",
               "type": "string"
             }
@@ -1246,13 +1248,15 @@
             "in": "query",
             "description": "The ens domains to filter by",
             "schema": {
+              "maxLength": 255,
               "example": [
                 "x.eth",
                 "y.eth"
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               }
             }
           },
@@ -1380,7 +1384,8 @@
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               }
             }
           },
@@ -1469,6 +1474,7 @@
             "in": "query",
             "description": "The subname",
             "schema": {
+              "maxLength": 255,
               "example": "ghadi.justan.id",
               "type": "string"
             }
@@ -1489,6 +1495,7 @@
             "in": "query",
             "required": true,
             "schema": {
+              "maxLength": 255,
               "example": "ghadi.justan.id",
               "type": "string"
             }
@@ -1558,6 +1565,7 @@
             "in": "query",
             "description": "The ENS domain",
             "schema": {
+              "maxLength": 255,
               "example": "justan.id",
               "type": "string"
             }
@@ -1608,6 +1616,7 @@
             "in": "query",
             "required": true,
             "schema": {
+              "maxLength": 255,
               "example": "justan.id",
               "type": "string"
             }
@@ -1737,9 +1746,14 @@
             "in": "query",
             "description": "Array of ensDomains to filter the subnames by",
             "schema": {
+              "maxLength": 255,
+              "example": [
+                "jan.eth"
+              ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               }
             }
           },
@@ -1792,7 +1806,11 @@
               "example": [
                 "jan.eth"
               ],
-              "type": "array"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 255
+              }
             }
           }
         ],
@@ -1850,6 +1868,7 @@
             "in": "query",
             "description": "The subname",
             "schema": {
+              "maxLength": 328,
               "example": "justanexample.eth",
               "type": "string"
             }
@@ -1870,6 +1889,7 @@
             "in": "query",
             "required": true,
             "schema": {
+              "maxLength": 328,
               "example": "justanexample.eth",
               "type": "string"
             }
@@ -1939,6 +1959,7 @@
             "in": "query",
             "description": "The subname",
             "schema": {
+              "maxLength": 255,
               "example": "user.justan.id",
               "type": "string"
             }
@@ -1959,6 +1980,7 @@
             "in": "query",
             "required": true,
             "schema": {
+              "maxLength": 255,
               "example": "user.justan.id",
               "type": "string"
             }
@@ -2028,6 +2050,7 @@
             "in": "query",
             "description": "The full name of the subdomain",
             "schema": {
+              "maxLength": 255,
               "type": "string"
             }
           },
@@ -2046,6 +2069,7 @@
             "in": "query",
             "required": true,
             "schema": {
+              "maxLength": 255,
               "type": "string"
             }
           },
@@ -2308,6 +2332,7 @@
             "in": "query",
             "description": "The subname to search for",
             "schema": {
+              "maxLength": 255,
               "example": "dev.jan.eth",
               "type": "string"
             }
@@ -2328,6 +2353,7 @@
             "name": "subname",
             "in": "query",
             "schema": {
+              "maxLength": 255,
               "example": "dev.jan.eth",
               "type": "string"
             }
@@ -2521,13 +2547,15 @@
             "in": "query",
             "description": "The ens domains to filter by",
             "schema": {
+              "maxLength": 255,
               "example": [
                 "jan.eth",
                 "example.eth"
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               }
             }
           },
@@ -2655,7 +2683,8 @@
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 255
               }
             }
           },
@@ -2723,6 +2752,7 @@
             "in": "query",
             "description": "The subname to fetch records for. Supports interoperable name format: name@chain (e.g. vitalik.eth@eip155:1 or vitalik.eth@ethereum). When chain is specified, only the address for that chain is returned.",
             "schema": {
+              "maxLength": 328,
               "example": "justanexample.eth",
               "type": "string"
             }
@@ -2743,6 +2773,7 @@
             "name": "ens",
             "in": "query",
             "schema": {
+              "maxLength": 328,
               "example": "justanexample.eth",
               "type": "string"
             }
@@ -2790,6 +2821,7 @@
             "in": "path",
             "description": "The subname to update",
             "schema": {
+              "maxLength": 255,
               "example": "dev.jan.eth",
               "type": "string"
             }
@@ -2922,6 +2954,7 @@
             "in": "path",
             "description": "The subname to accept",
             "schema": {
+              "maxLength": 255,
               "example": "dev.jan.eth",
               "type": "string"
             }
@@ -3101,13 +3134,15 @@
             "schema": {
               "minItems": 1,
               "maxItems": 50,
+              "maxLength": 328,
               "example": [
                 "vitalik.eth",
                 "nick.eth"
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 328
               }
             }
           },
@@ -3135,7 +3170,8 @@
               ],
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "maxLength": 328
               }
             }
           },
