@@ -1228,6 +1228,7 @@
             "in": "query",
             "description": "The term to search for in domain names",
             "schema": {
+              "maxLength": 255,
               "example": "mySubname",
               "type": "string"
             }
@@ -1358,6 +1359,7 @@
             "name": "search",
             "in": "query",
             "schema": {
+              "maxLength": 255,
               "example": "mySubname",
               "type": "string"
             }
@@ -2527,6 +2529,7 @@
             "in": "query",
             "description": "The term to search for in domain names",
             "schema": {
+              "maxLength": 255,
               "example": "mySubname",
               "type": "string"
             }
@@ -2657,6 +2660,7 @@
             "name": "search",
             "in": "query",
             "schema": {
+              "maxLength": 255,
               "example": "mySubname",
               "type": "string"
             }
@@ -3741,6 +3745,7 @@
             "in": "query",
             "description": "The address of the primary name",
             "schema": {
+              "maxLength": 255,
               "example": "0xb965a5f3a0fC18D84E68883ccAd508445a7917A8",
               "type": "string"
             }
@@ -3765,6 +3770,7 @@
             "name": "address",
             "in": "query",
             "schema": {
+              "maxLength": 255,
               "example": "0xb965a5f3a0fC18D84E68883ccAd508445a7917A8",
               "type": "string"
             }
@@ -3855,6 +3861,7 @@
             "in": "path",
             "description": "The address of the primary name",
             "schema": {
+              "maxLength": 255,
               "example": "0xb965a5f3a0fC18D84E68883ccAd508445a7917A8",
               "type": "string"
             }
