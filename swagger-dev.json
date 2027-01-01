@@ -6256,7 +6256,7 @@
             }
           },
           "failedChains": {
-            "description": "Chains that failed while others answered; their tokens, their positions, or both are unknown. Absent when none failed",
+            "description": "Chains with a failed read; their tokens, their positions, or both may be missing or incomplete. Absent when none failed",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PortfolioOverviewFailedChainApiResponse"
